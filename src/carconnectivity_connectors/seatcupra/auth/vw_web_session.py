@@ -156,7 +156,7 @@ class VWWebSession(OpenIDSession):
                                               'Check that you configured the correct brand or try visiting: ' + url)
                 raise APICompatibilityError('Forwarding without Location in headers')
 
-            url = response.headers['Location']
+            url = urljoin(response.url, response.headers['Location'])
 
         return url.replace(self.redirect_uri + '#', 'https://egal?')
 
@@ -170,7 +170,7 @@ class VWWebSession(OpenIDSession):
                 if 'Location' not in response.headers:
                     raise APICompatibilityError('Forwarding without Location in headers')
 
-                url = response.headers['Location']
+                url = urljoin(response.url, response.headers['Location'])
                 continue
 
             raise APICompatibilityError(f'Retrieving login page was not successful, '
@@ -244,7 +244,7 @@ class VWWebSession(OpenIDSession):
             raise APICompatibilityError('No user ID provided')
 
         self.user_id = params['userId']  # pylint: disable=unused-private-member
-        return response.headers['Location']
+        return urljoin(response.url, response.headers['Location'])
 
     def _handle_consent_form(self, url: str) -> str:
         response = self.websession.get(url, allow_redirects=False)
@@ -269,4 +269,4 @@ class VWWebSession(OpenIDSession):
         if 'Location' not in response.headers:
             raise APICompatibilityError('Forwarding without Location in headers')
 
-        return response.headers['Location']
+        return urljoin(response.url, response.headers['Location'])
